@@ -1,0 +1,114 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap');
+
+:root {
+    --bg-dark: #0a0a0a;
+    --bg-panel: #141414;
+    --bg-input: #1f1f1f;
+    --neon-green: #39ff14;
+    --neon-green-dim: rgba(57, 255, 20, 0.1);
+    --neon-blue: #00a8ff;
+    --neon-blue-dim: rgba(0, 168, 255, 0.1);
+    --text-main: #f0f0f0;
+    --text-muted: #888888;
+    --border-dark: #333333;
+}
+
+body {
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    font-family: 'Inter', sans-serif;
+    margin: 0;
+    padding: 0;
+}
+
+/* Header & Logo */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem 2rem;
+    border-bottom: 1px solid var(--border-dark);
+}
+
+.logo-container { display: flex; align-items: center; gap: 15px; }
+.element-box {
+    width: 50px; height: 50px;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    font-family: 'JetBrains Mono', monospace; font-weight: bold;
+}
+.element-br { border: 2px solid var(--neon-green); color: var(--neon-green); }
+.element-z { border: 2px solid var(--neon-blue); color: var(--text-main); }
+.element-number { font-size: 0.6rem; align-self: flex-start; margin-left: 4px; }
+.element-symbol { font-size: 1.2rem; line-height: 1; }
+.element-name { font-size: 0.5rem; text-transform: uppercase; }
+
+.title h1 { margin: 0; font-size: 1.2rem; color: var(--text-main); }
+.title p { margin: 0; font-size: 0.8rem; color: var(--neon-green); font-family: 'JetBrains Mono', monospace; }
+
+/* Stepper */
+.stepper { display: flex; gap: 2rem; color: var(--text-muted); font-size: 0.85rem; }
+.step { display: flex; align-items: center; gap: 10px; }
+.step.active { color: var(--text-main); }
+.step-number {
+    width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--text-muted);
+    display: flex; justify-content: center; align-items: center;
+}
+.step.active .step-number { border-color: var(--neon-green); color: var(--neon-green); }
+
+/* Main Container */
+.main-wrapper {
+    padding: 2rem;
+    border: 2px solid var(--neon-blue);
+    margin: 2rem;
+    min-height: 70vh;
+    position: relative;
+}
+
+/* Lab Setup Card */
+.setup-card {
+    background-color: var(--bg-panel);
+    border: 1px dashed var(--neon-blue);
+    width: 100%; max-width: 500px;
+    margin: 0 auto; padding: 2rem;
+}
+.setup-card h2 { color: var(--text-main); font-size: 1.5rem; margin-top: 0.5rem; }
+.setup-card .subtitle { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 2rem; }
+.badge-green { color: var(--neon-green); font-size: 0.8rem; font-weight: 600; display: flex; align-items: center; gap: 5px; }
+
+/* Forms */
+.form-group { margin-bottom: 1.5rem; }
+.form-group label { display: block; font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.5rem; }
+.form-control {
+    width: 100%; padding: 0.8rem; background-color: var(--bg-input);
+    border: 1px solid var(--border-dark); color: var(--text-main);
+    border-radius: 4px; box-sizing: border-box; font-family: 'JetBrains Mono', monospace;
+}
+.form-control:focus { outline: none; border-color: var(--neon-blue); }
+
+/* Toggle Objective */
+.toggle-group { display: flex; background-color: var(--bg-input); border-radius: 4px; overflow: hidden; border: 1px solid var(--border-dark); }
+.toggle-btn {
+    flex: 1; padding: 0.8rem; background: none; border: none; color: var(--text-muted); cursor: pointer; font-weight: 600; font-size: 0.85rem;
+}
+.toggle-btn.active { background-color: var(--neon-green); color: var(--bg-dark); }
+
+/* Buttons */
+.btn-primary {
+    width: 100%; padding: 1rem; background-color: var(--neon-green); color: var(--bg-dark);
+    border: none; border-radius: 4px; font-weight: 700; cursor: pointer; text-transform: uppercase; transition: 0.3s;
+}
+.btn-primary:hover { box-shadow: 0 0 15px var(--neon-green-dim); }
+
+/* Dynamic Matrix Grid (The Cook) */
+.matrix-container { display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem; overflow-x: auto; }
+.equation-row { display: flex; gap: 0.5rem; align-items: center; white-space: nowrap; }
+.input-small { width: 80px; text-align: right; }
+.equation-label { font-family: 'JetBrains Mono', monospace; color: var(--neon-blue); }
+
+/* Tables (Results) */
+.table-responsive { overflow-x: auto; margin-top: 1.5rem; border: 1px solid var(--border-dark); }
+.simplex-table { width: 100%; border-collapse: collapse; font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; }
+.simplex-table th, .simplex-table td { padding: 0.75rem; text-align: right; border-bottom: 1px solid var(--border-dark); }
+.simplex-table th { background-color: var(--bg-input); color: var(--neon-green); border-right: 1px solid var(--border-dark); }
+.simplex-table td { border-right: 1px dashed #222; }
+.pivot-cell { background-color: var(--neon-blue-dim); color: var(--neon-blue); font-weight: bold; }

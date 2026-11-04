@@ -1,34 +1,211 @@
-{{-- Tela provisória (Arthur) para demonstrar o back-end. O Leandro substitui pelo design final. --}}
+{{-- index.blade.php --}}
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><meta charset="UTF-8"><title>Breaking Z</title></head>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Breaking Z - Simplex Solver</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0a0a0a;
+            --bg-panel: #141414;
+            --bg-input: #1f1f1f;
+            --neon-green: #39ff14;
+            --neon-green-dim: rgba(57, 255, 20, 0.1);
+            --neon-blue: #00a8ff;
+            --text-main: #f0f0f0;
+            --text-muted: #888888;
+            --border-dark: #333333;
+        }
+
+        body { background-color: var(--bg-dark); color: var(--text-main); font-family: 'Inter', sans-serif; margin: 0; }
+        
+        /* Header & Stepper */
+        header { display: flex; justify-content: space-between; align-items: center; padding: 1.5rem 2rem; border-bottom: 1px solid var(--border-dark); }
+        .logo-container { display: flex; align-items: center; gap: 12px; }
+        .element-box { width: 45px; height: 45px; display: flex; flex-direction: column; justify-content: center; align-items: center; font-family: 'JetBrains Mono', monospace; font-weight: bold; border-radius: 4px; }
+        .element-br { border: 2px solid var(--neon-green); color: var(--neon-green); }
+        .element-z { border: 2px solid var(--neon-blue); color: var(--text-main); }
+        .element-number { font-size: 0.5rem; align-self: flex-start; margin-left: 4px; }
+        .element-symbol { font-size: 1.1rem; line-height: 1; }
+        .title h1 { margin: 0; font-size: 1.1rem; text-transform: uppercase; letter-spacing: 1px; }
+        .title p { margin: 0; font-size: 0.75rem; color: var(--neon-green); font-family: 'JetBrains Mono', monospace; }
+        
+        .stepper { display: flex; gap: 2rem; color: var(--text-muted); font-size: 0.85rem; }
+        .step { display: flex; align-items: center; gap: 8px; transition: 0.3s; }
+        .step.active { color: var(--text-main); }
+        .step-number { width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--text-muted); display: flex; justify-content: center; align-items: center; font-size: 0.75rem; }
+        .step.active .step-number { border-color: var(--neon-green); color: var(--neon-green); }
+        
+        /* Main Layout */
+        .main-wrapper { padding: 2rem; border: 2px solid var(--neon-blue); margin: 2rem; min-height: 65vh; display: flex; justify-content: center; align-items: center; }
+        .setup-card { background-color: var(--bg-panel); border: 1px dashed var(--neon-blue); width: 100%; max-width: 500px; padding: 2.5rem; border-radius: 8px; }
+        .setup-card h2 { color: var(--text-main); font-size: 1.5rem; margin: 0.5rem 0; }
+        .subtitle { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 2rem; line-height: 1.4; }
+        .badge-green { color: var(--neon-green); font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; display: flex; align-items: center; gap: 5px; text-transform: uppercase; }
+        
+        /* Inputs & Buttons */
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: block; font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.5rem; font-weight: 600; }
+        .form-control { width: 100%; padding: 0.8rem; background-color: var(--bg-input); border: 1px solid var(--border-dark); color: var(--text-main); border-radius: 4px; box-sizing: border-box; font-family: 'JetBrains Mono', monospace; transition: border 0.3s; }
+        .form-control:focus { outline: none; border-color: var(--neon-blue); }
+        
+        .toggle-group { display: flex; background-color: var(--bg-input); border-radius: 4px; border: 1px solid var(--border-dark); overflow: hidden; }
+        .toggle-btn { flex: 1; padding: 0.8rem; background: none; border: none; color: var(--text-muted); cursor: pointer; font-weight: 600; font-size: 0.8rem; transition: 0.3s; }
+        .toggle-btn.active { background-color: var(--neon-green); color: var(--bg-dark); }
+        
+        .btn-primary { width: 100%; padding: 1rem; background-color: var(--neon-green); color: var(--bg-dark); border: none; border-radius: 4px; font-weight: 700; cursor: pointer; text-transform: uppercase; font-size: 0.9rem; transition: 0.3s; letter-spacing: 1px; }
+        .btn-primary:hover { box-shadow: 0 0 15px var(--neon-green-dim); }
+        .btn-secondary { background-color: transparent; color: var(--text-muted); border: 1px solid var(--border-dark); }
+        .btn-secondary:hover { color: var(--text-main); border-color: var(--text-main); }
+        
+        /* Dynamic Matrix */
+        .matrix-container { display: flex; flex-direction: column; gap: 1rem; overflow-x: auto; padding-bottom: 1rem; }
+        .equation-row { display: flex; gap: 0.75rem; align-items: center; white-space: nowrap; }
+        .input-small { width: 90px; text-align: right; }
+        .equation-label { font-family: 'JetBrains Mono', monospace; color: var(--neon-blue); font-weight: bold; }
+    </style>
+</head>
 <body>
-<h1>Breaking Z – Método Simplex</h1>
-<form method="POST" action="{{ route('simplex.resolver') }}">
+
+<header>
+    <div class="logo-container">
+        <div class="element-box element-br"><span class="element-number">35</span><span class="element-symbol">Br</span></div>
+        <div class="element-box element-z"><span class="element-number">99</span><span class="element-symbol">Z</span></div>
+        <div class="title">
+            <h1>Breaking Z</h1>
+            <p>SIMPLEX SOLVER v1.0</p>
+        </div>
+    </div>
+    <div class="stepper">
+        <div class="step active" id="step1-indicator">
+            <div class="step-number">1</div> <div><strong>The Lab</strong><br><small>Initial Setup</small></div>
+        </div>
+        <div class="step" id="step2-indicator">
+            <div class="step-number">2</div> <div><strong>The Cook</strong><br><small>Equation Input</small></div>
+        </div>
+        <div class="step">
+            <div class="step-number">3</div> <div><strong>The Product</strong><br><small>Solution & Results</small></div>
+        </div>
+    </div>
+</header>
+
+<form method="POST" action="{{ route('simplex.resolver') }}" id="simplexForm">
     @csrf
-    <label>Tipo:
-        <select name="tipo"><option value="max">Maximizar</option><option value="min">Minimizar</option></select>
-    </label>
-    <label>Variáveis: <input type="number" id="n" value="2" min="2" max="6"></label>
-    <label>Restrições: <input type="number" id="m" value="3" min="1" max="8"></label>
-    <button type="button" onclick="gerar()">Gerar campos</button>
-    <div id="campos"></div>
-    <button type="submit">Resolver</button>
+    <!-- Input oculto para conectar o toggle visual com o backend do Arthur -->
+    <input type="hidden" name="tipo" id="form_tipo" value="max">
+
+    <div class="main-wrapper">
+        
+        <!-- STEP 1: SETUP -->
+        <div id="step1-card" class="setup-card">
+            <div class="badge-green">🧪 SYSTEM INITIALIZATION</div>
+            <h2>Lab Setup</h2>
+            <p class="subtitle">Configure the dimensions of your chemical formulation matrix before beginning the reaction.</p>
+            
+            <div class="form-group">
+                <label>Number of Decision Variables (Xn)</label>
+                <input type="number" id="n" class="form-control" value="2" min="2" max="10">
+            </div>
+            
+            <div class="form-group">
+                <label>Number of Constraints (Eq)</label>
+                <input type="number" id="m" class="form-control" value="3" min="1" max="10">
+            </div>
+            
+            <div class="form-group">
+                <label>Optimization Objective (Z)</label>
+                <div class="toggle-group">
+                    <!-- O type="button" impede o envio acidental do form -->
+                    <button type="button" class="toggle-btn active" id="btn-max" onclick="setObjective('max')">MAXIMIZE (MAX Z)</button>
+                    <button type="button" class="toggle-btn" id="btn-min" onclick="setObjective('min')">MINIMIZE (MIN Z)</button>
+                </div>
+            </div>
+            
+            <button type="button" class="btn-primary" onclick="prepareEquipment()">⚗️ PREPARE EQUIPMENT</button>
+        </div>
+
+        <!-- STEP 2: THE COOK (Gerado Dinamicamente) -->
+        <div id="step2-card" class="setup-card" style="display: none; max-width: 850px;">
+            <div class="badge-green">🔥 THE COOK</div>
+            <h2>Equation Input</h2>
+            <p class="subtitle">Enter the coefficients for your objective function and constraints.</p>
+            
+            <!-- Div que o JS irá popular (mesma lógica do id="campos" do Arthur) -->
+            <div id="campos"></div>
+            
+            <div style="display: flex; gap: 1rem; margin-top: 2.5rem;">
+                <button type="button" class="btn-primary btn-secondary" onclick="abortCook()">ABORT COOK (BACK)</button>
+                <!-- O type="submit" garante o envio para a rota do Laravel -->
+                <button type="submit" class="btn-primary">INITIATE REACTION (SOLVE)</button>
+            </div>
+        </div>
+
+    </div>
 </form>
+
 <script>
-function gerar() {
-    const n = +document.getElementById('n').value, m = +document.getElementById('m').value;
-    let h = '<h3>Função objetivo (Z)</h3>';
-    for (let j = 0; j < n; j++) h += `<input type="number" step="any" name="c[${j}]" required> x${j + 1} `;
-    h += '<h3>Restrições</h3>';
-    for (let i = 0; i < m; i++) {
-        for (let j = 0; j < n; j++) h += `<input type="number" step="any" name="a[${i}][${j}]" required> x${j + 1} `;
-        h += `<select name="op[${i}]"><option>&lt;=</option><option>&gt;=</option><option>=</option></select> `;
-        h += `<input type="number" step="any" name="b[${i}]" required><br>`;
+    // Lógica do Toggle de Max/Min
+    function setObjective(type) {
+        document.getElementById('form_tipo').value = type;
+        document.getElementById('btn-max').classList.toggle('active', type === 'max');
+        document.getElementById('btn-min').classList.toggle('active', type === 'min');
     }
-    document.getElementById('campos').innerHTML = h;
-}
-gerar();
+
+    // Adaptação da função gerar() do Arthur para injetar HTML com classes CSS do Figma
+    function prepareEquipment() {
+        const n = parseInt(document.getElementById('n').value);
+        const m = parseInt(document.getElementById('m').value);
+        
+        let h = '<div class="form-group"><label>Objective Function (Z)</label><div class="equation-row"><span class="equation-label">Z = </span>';
+        
+        // Loop da Função Objetivo: name="c[j]"
+        for (let j = 0; j < n; j++) {
+            h += `<input type="number" step="any" name="c[${j}]" class="form-control input-small" required placeholder="c${j+1}">
+                  <span class="equation-label">X${j + 1} ${j < n - 1 ? ' + ' : ''}</span>`;
+        }
+        h += '</div></div><hr style="border-color: var(--border-dark); margin: 2rem 0;">';
+        
+        h += '<div class="form-group"><label>Subject to (Constraints)</label><div class="matrix-container">';
+        
+        // Loop das Restrições: name="a[i][j]", name="op[i]", name="b[i]"
+        for (let i = 0; i < m; i++) {
+            h += '<div class="equation-row">';
+            for (let j = 0; j < n; j++) {
+                h += `<input type="number" step="any" name="a[${i}][${j}]" class="form-control input-small" required placeholder="a${i+1},${j+1}">
+                      <span class="equation-label">X${j + 1} ${j < n - 1 ? ' + ' : ''}</span>`;
+            }
+            h += `<select name="op[${i}]" class="form-control" style="width: 80px; margin: 0 10px;">
+                    <option value="<=">&le;</option>
+                    <option value=">=">&ge;</option>
+                    <option value="=">=</option>
+                  </select>`;
+            h += `<input type="number" step="any" name="b[${i}]" class="form-control input-small" required placeholder="b${i+1}">`;
+            h += '</div>';
+        }
+        h += '</div></div>';
+        
+        // Injeta os campos gerados no DOM
+        document.getElementById('campos').innerHTML = h;
+        
+        // Transição de Telas
+        document.getElementById('step1-card').style.display = 'none';
+        document.getElementById('step2-card').style.display = 'block';
+        
+        // Atualiza o Stepper Visual
+        document.getElementById('step1-indicator').classList.remove('active');
+        document.getElementById('step2-indicator').classList.add('active');
+    }
+
+    function abortCook() {
+        document.getElementById('step2-card').style.display = 'none';
+        document.getElementById('step1-card').style.display = 'block';
+        
+        document.getElementById('step2-indicator').classList.remove('active');
+        document.getElementById('step1-indicator').classList.add('active');
+    }
 </script>
+
 </body>
 </html>
