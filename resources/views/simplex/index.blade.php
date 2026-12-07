@@ -93,7 +93,7 @@
 
 <form method="POST" action="{{ route('simplex.resolver') }}" id="simplexForm">
     @csrf
-    <!-- Input oculto para conectar o toggle visual com o backend do Arthur -->
+    <!-- Input oculto para conectar o toggle visual com o backend -->
     <input type="hidden" name="tipo" id="form_tipo" value="max">
 
     <div class="main-wrapper">
@@ -132,12 +132,10 @@
             <h2>Equation Input</h2>
             <p class="subtitle">Enter the coefficients for your objective function and constraints.</p>
             
-            <!-- Div que o JS irá popular (mesma lógica do id="campos" do Arthur) -->
             <div id="campos"></div>
             
             <div style="display: flex; gap: 1rem; margin-top: 2.5rem;">
                 <button type="button" class="btn-primary btn-secondary" onclick="abortCook()">ABORT COOK (BACK)</button>
-                <!-- O type="submit" garante o envio para a rota do Laravel -->
                 <button type="submit" class="btn-primary">INITIATE REACTION (SOLVE)</button>
             </div>
         </div>
@@ -146,54 +144,71 @@
 </form>
 
 <script>
-    // Lógica do Toggle de Max/Min
+    // Dados da última resolução (guardados na sessão pelo controller). null se não houver.
+    const salvo = @json($entrada);
+
+    const nEl = document.getElementById('n');
+    const mEl = document.getElementById('m');
+
+    // Toggle Max/Min
     function setObjective(type) {
         document.getElementById('form_tipo').value = type;
         document.getElementById('btn-max').classList.toggle('active', type === 'max');
         document.getElementById('btn-min').classList.toggle('active', type === 'min');
     }
 
-    // Adaptação da função gerar() do Arthur para injetar HTML com classes CSS do Figma
-    function prepareEquipment() {
-        const n = parseInt(document.getElementById('n').value);
-        const m = parseInt(document.getElementById('m').value);
-        
+    // Lê o que já está digitado nos campos (para não perder ao voltar e gerar de novo)
+    function lerAtual() {
+        const d = { c: [], a: [], op: [], b: [] };
+        document.querySelectorAll('#campos [name]').forEach(el => {
+            let k = el.name.match(/^(c|b|op)\[(\d+)\]$/);
+            if (k) { d[k[1]][+k[2]] = el.value; return; }
+            k = el.name.match(/^a\[(\d+)\]\[(\d+)\]$/);
+            if (k) { (d.a[+k[1]] = d.a[+k[1]] || [])[+k[2]] = el.value; }
+        });
+        return d;
+    }
+
+    // Gera os campos da etapa 2. Sem argumento, preserva o que já está digitado.
+    function prepareEquipment(dados) {
+        const d = dados || lerAtual();
+        const n = Math.min(10, Math.max(2, parseInt(nEl.value) || 2));
+        const m = Math.min(10, Math.max(1, parseInt(mEl.value) || 1));
+        nEl.value = n;
+        mEl.value = m;
+
+        const val = x => (x === undefined || x === null) ? '' : x;
+        const sel = (i, op) => ((d.op[i] || '<=') === op ? 'selected' : '');
+
         let h = '<div class="form-group"><label>Objective Function (Z)</label><div class="equation-row"><span class="equation-label">Z = </span>';
-        
-        // Loop da Função Objetivo: name="c[j]"
         for (let j = 0; j < n; j++) {
-            h += `<input type="number" step="any" name="c[${j}]" class="form-control input-small" required placeholder="c${j+1}">
+            h += `<input type="number" step="any" name="c[${j}]" value="${val(d.c[j])}" class="form-control input-small" required placeholder="c${j + 1}">
                   <span class="equation-label">X${j + 1} ${j < n - 1 ? ' + ' : ''}</span>`;
         }
         h += '</div></div><hr style="border-color: var(--border-dark); margin: 2rem 0;">';
-        
+
         h += '<div class="form-group"><label>Subject to (Constraints)</label><div class="matrix-container">';
-        
-        // Loop das Restrições: name="a[i][j]", name="op[i]", name="b[i]"
         for (let i = 0; i < m; i++) {
+            const linha = d.a[i] || [];
             h += '<div class="equation-row">';
             for (let j = 0; j < n; j++) {
-                h += `<input type="number" step="any" name="a[${i}][${j}]" class="form-control input-small" required placeholder="a${i+1},${j+1}">
+                h += `<input type="number" step="any" name="a[${i}][${j}]" value="${val(linha[j])}" class="form-control input-small" required placeholder="a${i + 1},${j + 1}">
                       <span class="equation-label">X${j + 1} ${j < n - 1 ? ' + ' : ''}</span>`;
             }
             h += `<select name="op[${i}]" class="form-control" style="width: 80px; margin: 0 10px;">
-                    <option value="<=">&le;</option>
-                    <option value=">=">&ge;</option>
-                    <option value="=">=</option>
+                    <option value="&lt;=" ${sel(i, '<=')}>&le;</option>
+                    <option value="&gt;=" ${sel(i, '>=')}>&ge;</option>
+                    <option value="=" ${sel(i, '=')}>=</option>
                   </select>`;
-            h += `<input type="number" step="any" name="b[${i}]" class="form-control input-small" required placeholder="b${i+1}">`;
+            h += `<input type="number" step="any" name="b[${i}]" value="${val(d.b[i])}" class="form-control input-small" required placeholder="b${i + 1}">`;
             h += '</div>';
         }
         h += '</div></div>';
-        
-        // Injeta os campos gerados no DOM
+
         document.getElementById('campos').innerHTML = h;
-        
-        // Transição de Telas
+
         document.getElementById('step1-card').style.display = 'none';
         document.getElementById('step2-card').style.display = 'block';
-        
-        // Atualiza o Stepper Visual
         document.getElementById('step1-indicator').classList.remove('active');
         document.getElementById('step2-indicator').classList.add('active');
     }
@@ -201,9 +216,16 @@
     function abortCook() {
         document.getElementById('step2-card').style.display = 'none';
         document.getElementById('step1-card').style.display = 'block';
-        
         document.getElementById('step2-indicator').classList.remove('active');
         document.getElementById('step1-indicator').classList.add('active');
+    }
+
+    // Ao voltar do resultado: restaura tudo e já abre a etapa 2 preenchida
+    if (salvo) {
+        nEl.value = salvo.c.length;
+        mEl.value = salvo.a.length;
+        setObjective(salvo.tipo);
+        prepareEquipment({ c: salvo.c, a: salvo.a, op: salvo.op, b: salvo.b });
     }
 </script>
 

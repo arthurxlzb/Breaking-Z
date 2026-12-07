@@ -9,7 +9,7 @@ class SimplexController extends Controller
 {
     public function index()
     {
-        return view('simplex.index');
+        return view('simplex.index', ['entrada' => session('simplex.entrada')]);
     }
 
     public function resolver(Request $request, SimplexService $simplex)
@@ -27,12 +27,14 @@ class SimplexController extends Controller
             'b.*' => 'required|numeric',
         ]);
 
-        $toFloat = fn ($v) => (float) $v;
+        $toFloat = fn($v) => (float) $v;
         $c = array_map($toFloat, array_values($dados['c']));
-        $A = array_map(fn ($l) => array_map($toFloat, array_values($l)), array_values($dados['a']));
+        $A = array_map(fn($l) => array_map($toFloat, array_values($l)), array_values($dados['a']));
         $b = array_map($toFloat, array_values($dados['b']));
         $ops = array_values($dados['op']);
 
+        $entrada = ['tipo' => $dados['tipo'], 'c' => $c, 'a' => $A, 'op' => $ops, 'b' => $b];
+        $request->session()->put('simplex.entrada', $entrada);
         $resultado = $simplex->resolver($c, $A, $b, $ops, $dados['tipo']);
 
         if ($request->expectsJson()) {
@@ -41,7 +43,14 @@ class SimplexController extends Controller
 
         return view('simplex.results', [
             'resultado' => $resultado,
-            'entrada' => ['tipo' => $dados['tipo'], 'c' => $c, 'a' => $A, 'op' => $ops, 'b' => $b],
+            'entrada' => $entrada,
         ]);
+    }
+
+    public function limpar()
+    {
+        session()->forget('simplex.entrada');
+
+        return redirect()->route('simplex.index');
     }
 }
