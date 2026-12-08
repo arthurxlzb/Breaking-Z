@@ -33,6 +33,7 @@ class SimplexService
         $resultado = ['relaxado' => $relaxado];
 
         if ($relaxado['status'] === 'otimo') {
+            $resultado['dual'] = $this->dual($c, $A, $b, $ops, $tipo, $relaxado['z']);
             $resultado['arredondamento'] = $this->arredondar($relaxado['x'], $c, $A, $b, $ops);
             $resultado['inteiro'] = $this->inteiroOtimo($c, $A, $b, $ops, $tipo);
         }
@@ -43,7 +44,7 @@ class SimplexService
     // ------------------------------------------------------------------
     // SIMPLEX TABULAR (BIG M)
     // ------------------------------------------------------------------
-    public function simplex(array $c, array $A, array $b, array $ops, string $tipo, bool $trace = false): array
+    public function simplex(array $c, array $A, array $b, array $ops, string $tipo, bool $trace = false, array $nomesVars = []): array
     {
         $n = count($c);
         $m = count($A);
@@ -62,7 +63,7 @@ class SimplexService
         // nomes e posições das colunas
         $nomes = [];
         for ($j = 0; $j < $n; $j++) {
-            $nomes[] = 'x' . ($j + 1);
+            $nomes[] = $nomesVars[$j] ?? 'x' . ($j + 1);
         }
         $slack = $excesso = $art = $base = [];
         for ($i = 0; $i < $m; $i++) {
@@ -270,6 +271,95 @@ class SimplexService
             'entra' => null,
             'sai' => null,
         ];
+    }
+
+    // ------------------------------------------------------------------
+    // PROBLEMA DUAL (QUADRO TABULAR)
+    // ------------------------------------------------------------------
+    /**
+     * Monta o dual do problema original e o resolve pelo mesmo simplex tabular.
+     * Regras (forma SOB): primal max -> dual min com restrições >=; primal min -> dual max com <=.
+     * Sinal de y_i: restrição "natural" => y >= 0; restrição oposta => y <= 0 (y = -y'); igualdade => y livre (y+ - y-).
+     */
+    public function dual(array $c, array $A, array $b, array $ops, string $tipo, float $zPrimal): array
+    {
+        $m = count($A);
+        $n = count($c);
+        $tipoDual = $tipo === 'max' ? 'min' : 'max';
+        $opDual = $tipo === 'max' ? '>=' : '<=';
+        $opNaoNeg = $tipo === 'max' ? '<=' : '>=';
+
+        $colunas = []; // cada coluna do dual: [índice da restrição primal, sinal]
+        $nomes = [];
+        $sinais = [];
+        $subst = [];
+        for ($i = 0; $i < $m; $i++) {
+            $k = $i + 1;
+            if ($ops[$i] === '=') {
+                $colunas[] = [$i, 1];
+                $nomes[] = "y{$k}+";
+                $colunas[] = [$i, -1];
+                $nomes[] = "y{$k}-";
+                $sinais[] = "y{$k} livre";
+                $subst[] = "y{$k} = y{$k}+ − y{$k}-";
+            } elseif ($ops[$i] === $opNaoNeg) {
+                $colunas[] = [$i, 1];
+                $nomes[] = "y{$k}";
+                $sinais[] = "y{$k} ≥ 0";
+            } else {
+                $colunas[] = [$i, -1];
+                $nomes[] = "y{$k}'";
+                $sinais[] = "y{$k} ≤ 0";
+                $subst[] = "y{$k} = −y{$k}'";
+            }
+        }
+
+        // problema dual escrito nas colunas (todas >= 0)
+        $cd = [];
+        foreach ($colunas as [$i, $s]) {
+            $cd[] = $s * $b[$i];
+        }
+        $Ad = [];
+        $bd = [];
+        $opsd = [];
+        for ($j = 0; $j < $n; $j++) {
+            $linha = [];
+            foreach ($colunas as [$i, $s]) {
+                $linha[] = $s * $A[$i][$j];
+            }
+            $Ad[] = $linha;
+            $bd[] = $c[$j];
+            $opsd[] = $opDual;
+        }
+
+        $r = $this->simplex($cd, $Ad, $bd, $opsd, $tipoDual, true, $nomes);
+
+        $saida = [
+            'status' => $r['status'],
+            'formulacao' => [
+                'tipo' => $tipoDual,
+                'objetivo' => $b,
+                'restricoes' => array_map(
+                    fn ($j) => ['coefs' => array_column($A, $j), 'op' => $opDual, 'b' => $c[$j]],
+                    range(0, $n - 1)
+                ),
+                'sinais' => $sinais,
+                'substituicoes' => $subst,
+            ],
+            'historico' => $r['historico'] ?? [],
+        ];
+
+        if ($r['status'] === 'otimo') {
+            $y = array_fill(0, $m, 0.0);
+            foreach ($colunas as $k => [$i, $s]) {
+                $y[$i] += $s * $r['x'][$k];
+            }
+            $saida['y'] = array_map(fn ($v) => round($v, 6) + 0.0, $y);
+            $saida['w'] = $r['z'];
+            $saida['confere'] = abs($r['z'] - $zPrimal) < 1e-4;
+        }
+
+        return $saida;
     }
 
     // ------------------------------------------------------------------

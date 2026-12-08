@@ -457,6 +457,10 @@
         </div>
 
         @if ($resultado['relaxado']['status'] === 'otimo')
+        @include('simplex.dual', ['resultado' => $resultado])
+        @endif
+
+        @if ($resultado['relaxado']['status'] === 'otimo')
         <div class="setup-card">
             @include('simplex._grafico', ['entrada' => $entrada, 'resultado' => $resultado])
         </div>
