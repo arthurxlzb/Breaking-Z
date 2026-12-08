@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Breaking Z - Simplex Solver</title>
+    <title>Breaking Z - Resolvedor Simplex</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -65,6 +65,15 @@
         .equation-row { display: flex; gap: 0.75rem; align-items: center; white-space: nowrap; }
         .input-small { width: 90px; text-align: right; }
         .equation-label { font-family: 'JetBrains Mono', monospace; color: var(--neon-blue); font-weight: bold; }
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+            }
+
+        input[type="number"] {
+            -moz-appearance: textfield;
+            }
     </style>
 </head>
 <body>
@@ -75,18 +84,18 @@
         <div class="element-box element-z"><span class="element-number">99</span><span class="element-symbol">Z</span></div>
         <div class="title">
             <h1>Breaking Z</h1>
-            <p>SIMPLEX SOLVER v1.0</p>
+            <p>RESOLVEDOR SIMPLEX v1.0</p>
         </div>
     </div>
     <div class="stepper">
         <div class="step active" id="step1-indicator">
-            <div class="step-number">1</div> <div><strong>The Lab</strong><br><small>Initial Setup</small></div>
+            <div class="step-number">1</div> <div><strong>O Laboratório</strong><br><small>Preparação inicial</small></div>
         </div>
         <div class="step" id="step2-indicator">
-            <div class="step-number">2</div> <div><strong>The Cook</strong><br><small>Equation Input</small></div>
+            <div class="step-number">2</div> <div><strong>A Cozinha</strong><br><small>Entrada das fórmulas</small></div>
         </div>
         <div class="step">
-            <div class="step-number">3</div> <div><strong>The Product</strong><br><small>Solution & Results</small></div>
+            <div class="step-number">3</div> <div><strong>O Produto</strong><br><small>Solução e resultados</small></div>
         </div>
     </div>
 </header>
@@ -100,43 +109,43 @@
         
         <!-- STEP 1: SETUP -->
         <div id="step1-card" class="setup-card">
-            <div class="badge-green">🧪 SYSTEM INITIALIZATION</div>
-            <h2>Lab Setup</h2>
-            <p class="subtitle">Configure the dimensions of your chemical formulation matrix before beginning the reaction.</p>
+            <div class="badge-green">🧪 INICIALIZAÇÃO DO LABORATÓRIO</div>
+            <h2>Preparando o laboratório</h2>
+            <p class="subtitle">Defina as dimensões da sua fórmula química antes de iniciar a reação. Walter não começa uma produção sem planejamento.</p>
             
             <div class="form-group">
-                <label>Number of Decision Variables (Xn)</label>
+                <label>Número de variáveis de decisão (Xn)</label>
                 <input type="number" id="n" class="form-control" value="2" min="2" max="10">
             </div>
             
             <div class="form-group">
-                <label>Number of Constraints (Eq)</label>
+                <label>Número de restrições (Eq)</label>
                 <input type="number" id="m" class="form-control" value="3" min="1" max="10">
             </div>
             
             <div class="form-group">
-                <label>Optimization Objective (Z)</label>
+                <label>Objetivo da otimização (Z)</label>
                 <div class="toggle-group">
                     <!-- O type="button" impede o envio acidental do form -->
-                    <button type="button" class="toggle-btn active" id="btn-max" onclick="setObjective('max')">MAXIMIZE (MAX Z)</button>
-                    <button type="button" class="toggle-btn" id="btn-min" onclick="setObjective('min')">MINIMIZE (MIN Z)</button>
+                    <button type="button" class="toggle-btn active" id="btn-max" onclick="setObjective('max')">MAXIMIZAR (MAX Z)</button>
+                    <button type="button" class="toggle-btn" id="btn-min" onclick="setObjective('min')">MINIMIZAR (MIN Z)</button>
                 </div>
             </div>
             
-            <button type="button" class="btn-primary" onclick="prepareEquipment()">⚗️ PREPARE EQUIPMENT</button>
+            <button type="button" class="btn-primary" onclick="prepareEquipment()">⚗️ PREPARAR O LABORATÓRIO</button>
         </div>
 
         <!-- STEP 2: THE COOK (Gerado Dinamicamente) -->
         <div id="step2-card" class="setup-card" style="display: none; max-width: 850px;">
-            <div class="badge-green">🔥 THE COOK</div>
-            <h2>Equation Input</h2>
-            <p class="subtitle">Enter the coefficients for your objective function and constraints.</p>
+            <div class="badge-green">🔥 HORA DE COZINHAR</div>
+            <h2>Monte sua fórmula</h2>
+            <p class="subtitle">Insira os coeficientes da função objetivo e das restrições. Capriche na receita: vamos fazer isso direito.</p>
             
             <div id="campos"></div>
             
             <div style="display: flex; gap: 1rem; margin-top: 2.5rem;">
-                <button type="button" class="btn-primary btn-secondary" onclick="abortCook()">ABORT COOK (BACK)</button>
-                <button type="submit" class="btn-primary">INITIATE REACTION (SOLVE)</button>
+                <button type="button" class="btn-primary btn-secondary" onclick="abortCook()">INTERROMPER A PRODUÇÃO (VOLTAR)</button>
+                <button type="submit" class="btn-primary">LET'S COOK! (RESOLVER)</button>
             </div>
         </div>
 
@@ -180,14 +189,14 @@
         const val = x => (x === undefined || x === null) ? '' : x;
         const sel = (i, op) => ((d.op[i] || '<=') === op ? 'selected' : '');
 
-        let h = '<div class="form-group"><label>Objective Function (Z)</label><div class="equation-row"><span class="equation-label">Z = </span>';
+        let h = '<div class="form-group"><label>Função objetivo (Z)</label><div class="equation-row"><span class="equation-label">Z = </span>';
         for (let j = 0; j < n; j++) {
             h += `<input type="number" step="any" name="c[${j}]" value="${val(d.c[j])}" class="form-control input-small" required placeholder="c${j + 1}">
                   <span class="equation-label">X${j + 1} ${j < n - 1 ? ' + ' : ''}</span>`;
         }
         h += '</div></div><hr style="border-color: var(--border-dark); margin: 2rem 0;">';
 
-        h += '<div class="form-group"><label>Subject to (Constraints)</label><div class="matrix-container">';
+        h += '<div class="form-group"><label>Sujeito às restrições</label><div class="matrix-container">';
         for (let i = 0; i < m; i++) {
             const linha = d.a[i] || [];
             h += '<div class="equation-row">';

@@ -6,7 +6,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Breaking Z - The Product</title>
+    <title>Breaking Z - O Produto Final</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -311,27 +311,27 @@
             <div class="element-box element-z"><span class="element-number">99</span><span class="element-symbol">Z</span></div>
             <div class="title">
                 <h1>Breaking Z</h1>
-                <p>SIMPLEX SOLVER v1.0</p>
+                <p>RESOLVEDOR SIMPLEX v1.0</p>
             </div>
         </div>
         <div class="stepper">
             <div class="step" id="step1-indicator">
                 <div class="step-number">1</div>
-                <div><strong>The Lab</strong><br><small>Initial Setup</small></div>
+                <div><strong>O Laboratório</strong><br><small>Preparação inicial</small></div>
             </div>
             <div class="step" id="step2-indicator">
                 <div class="step-number">2</div>
-                <div><strong>The Cook</strong><br><small>Equation Input</small></div>
+                <div><strong>A Cozinha</strong><br><small>Entrada das fórmulas</small></div>
             </div>
             <div class="step active" id="step3-indicator">
                 <div class="step-number">3</div>
-                <div><strong>The Product</strong><br><small>Solution & Results</small></div>
+                <div><strong>O Produto</strong><br><small>Solução e resultados</small></div>
             </div>
         </div>
     </header>
 
     <div class="main-wrapper">
-        <div class="badge-green mb-4">💎 BATCH COMPLETE</div>
+        <div class="badge-green mb-4">💎 LOTE FINALIZADO — ISSO É CIÊNCIA!</div>
 
         <div class="setup-card" style="border-color: {{ $r['status'] === 'otimo' ? 'var(--neon-green)' : 'var(--neon-blue)' }};">
             <h2 style="color: var(--text-main);">STATUS DA REAÇÃO: <span style="color: var(--neon-green); text-transform: uppercase;">{{ $r['status'] }}</span></h2>
@@ -360,7 +360,7 @@
 
                 <!-- Solução Branch and Bound -->
                 <div class="value-panel" style="border-color: var(--neon-blue);">
-                    <h4>💎 SOLUÇÃO INTEIRA (BRANCH & BOUND)</h4>
+                    <h4>💎 SOLUÇÃO INTEIRA (RAMIFICAÇÃO E LIMITAÇÃO)</h4>
                     @php $in = $resultado['inteiro']; @endphp
                     @if ($in['status'] === 'otimo')
                     <div class="z-value" style="color: var(--neon-blue);">Z = {{ $in['z'] }}</div>
@@ -371,7 +371,7 @@
                     </div>
                     <div style="margin-top: 1rem; font-size: 0.8rem; color: var(--neon-blue); font-family: 'JetBrains Mono';">NÓS PROCESSADOS: {{ $in['nos'] }}</div>
                     @else
-                    <div style="color: var(--neon-red); margin-top: 1rem;">SEM SOLUÇÃO INTEIRA VIÁVEL.</div>
+                    <div style="color: var(--neon-red); margin-top: 1rem;">NENHUMA SOLUÇÃO INTEIRA VIÁVEL. Nem toda receita chega ao produto final.</div>
                     @endif
                 </div>
             </div>
@@ -379,7 +379,7 @@
             <div class="dashboard-grid">
                 <!-- Arredondamento e Preços Sombra -->
                 <div class="value-panel">
-                    <h4>⚖️ HEURÍSTICAS DE ARREDONDAMENTO</h4>
+                    <h4>⚖️ ESTRATÉGIAS DE ARREDONDAMENTO</h4>
                     @php $s = $resultado['arredondamento']['simples']; $mb = $resultado['arredondamento']['melhor']; @endphp
 
                     <p style="margin: 0 0 0.5rem 0; font-family: 'JetBrains Mono'; font-size: 0.9rem;">
@@ -402,7 +402,7 @@
                 </div>
 
                 <div class="value-panel">
-                    <h4>📉 PREÇOS-SOMBRA (SHADOW PRICES)</h4>
+                    <h4>📉 PREÇOS-SOMBRA</h4>
                     <ul style="list-style: none; padding: 0; margin: 0; font-family: 'JetBrains Mono'; font-size: 0.95rem;">
                         @foreach ($r['precos_sombra'] as $i => $y)
                         <li style="padding: 0.5rem 0; border-bottom: 1px dashed var(--border-dark);">
@@ -417,11 +417,11 @@
 
         <!-- Histórico de Quadros -->
         <div class="setup-card" style="background: transparent; padding: 0; border: none;">
-            <h2>HISTÓRICO DA REAÇÃO (TABLEAUS)</h2>
+            <h2>HISTÓRICO DA REAÇÃO (QUADROS SIMPLEX)</h2>
 
             @foreach ($r['historico'] as $h)
             <div style="background: var(--bg-panel); border: 1px solid var(--border-dark); border-radius: 8px; padding: 1.5rem; margin-bottom: 2rem;">
-                <h3>ITERATION #{{ $h['iteracao'] }}
+                <h3>ITERAÇÃO Nº{{ $h['iteracao'] }}
                     @if ($h['entra'])
                     <span style="float: right; font-size: 0.8rem; color: var(--text-muted);">
                         [ ENTRA: <strong style="color: var(--neon-blue);">{{ $h['entra'] }}</strong> | SAI: <strong style="color: var(--neon-red);">{{ $h['sai'] }}</strong> ]
@@ -463,8 +463,8 @@
         @endif
 
         <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-top: 3rem;">
-            <a href="{{ route('simplex.index') }}" class="btn-primary">Voltar e editar os dados</a>
-            <a href="{{ route('simplex.limpar') }}" class="btn-primary" style="background: transparent; color: var(--text-muted); border: 1px solid var(--border-dark);">Novo problema</a>
+            <a href="{{ route('simplex.index') }}" class="btn-primary">Voltar e ajustar a fórmula</a>
+            <a href="{{ route('simplex.limpar') }}" class="btn-primary" style="background: transparent; color: var(--text-muted); border: 1px solid var(--border-dark);">Começar uma nova produção</a>
         </div>
     </div>
 
